@@ -1,0 +1,1141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dunaa | Legendary Stampede</title>
+
+<style>
+*{box-sizing:border-box
+}
+html,body{margin: 0;width: 100%;height: 100%;overflow:hidden;background:#100b09;color:#ffe1a0;font-family:Georgia,serif
+}
+#scene{position:fixed;inset: 0
+}
+canvas{display:block
+}
+#loading{position:fixed;inset: 0;display:grid;place-items:center;background:#100b09;z-index: 10;font-size: 18px
+}
+#ui{position:fixed;inset: 0;pointer-events:none
+}
+.top{position:absolute;top: 14px;left: 18px;right: 18px;display:flex;justify-content:space-between;gap: 10px;align-items:flex-start;text-shadow: 0 2px 8px #000
+}
+.logo{font-size:clamp(25px,
+    4vw,
+    48px);font-weight:bold;color:#ffd16b
+}
+.sub{font-size: 11px;letter-spacing: 3px
+}
+.pill{background:#170d08d9;border: 1px solid #d69a37;border-radius: 20px;padding: 9px 13px;font-size: 12px
+}
+#headline{position:absolute;top: 15%;left: 0;right: 0;text-align:center;font-size:clamp(13px,
+    2vw,
+    23px);letter-spacing: 3px;text-shadow: 0 0 12px #ff8b12
+}
+#letters{position:absolute;top: 24%;left: 3%;right: 3%;display:flex;justify-content:center;gap:clamp(3px,
+    1.4vw,
+    20px);flex-wrap:nowrap
+}
+.letter{font-size:clamp(22px,
+    5vw,
+    68px);font-weight:bold;color:#ffb82f;text-shadow: 0 0 8px #ff6b00,
+    0 0 24px #ff8a00;opacity: 0;transform:scale(.2);transition:opacity 1s,transform 1s
+}
+.letter.show{opacity: 1;transform:scale(1)
+}
+#birthday{position:absolute;left: 0;right: 0;bottom: 17%;text-align:center;opacity: 0;transform:translateY(15px);transition: 1.8s;text-shadow: 0 0 20px #ff8800,
+    0 2px 5px #000
+}
+#birthday.show{opacity: 1;transform:translateY(0)
+}
+#birthday h1{font-size:clamp(24px,
+    5vw,
+    58px);margin: 5px;color:#ffcb54
+}
+#birthday p{margin: 5px;font-size:clamp(14px,
+    2vw,
+    24px)
+}
+#controls{position:absolute;bottom: 18px;left: 10px;right: 10px;display:flex;justify-content:center;align-items:center;gap: 7px;flex-wrap:wrap;pointer-events:auto
+}
+button{cursor:pointer;border: 1px solid #e4aa3b;background:linear-gradient(#38200e,#120a05);color:#ffe2a1;padding: 10px 14px;border-radius: 25px;font-weight:bold;font-size: 11px;box-shadow: 0 0 12px #000;touch-action:manipulation
+}
+button:hover,button.active{background:linear-gradient(#88501b,#291306);box-shadow: 0 0 13px #ffad28
+}
+#start{position:absolute;left: 50%;top: 54%;transform:translate(-50%,
+    -50%);pointer-events:auto;padding: 18px 28px;font-size:clamp(12px,
+    2vw,
+    18px);border: 2px solid #ffbe45;box-shadow: 0 0 30px #b75a0b;white-space:nowrap
+}
+#message{position:absolute;top: 42%;left: 0;right: 0;text-align:center;font-size:clamp(14px,
+    3vw,
+    30px);color:#ffd166;text-shadow: 0 0 20px #ff7700;pointer-events:none
+}
+#hint{position:absolute;bottom: 80px;left: 0;right: 0;text-align:center;font-size: 11px;color:#ffe5bb;opacity:.8
+}
+@media(max-width: 600px){
+ .top{top: 8px;left: 8px;right: 8px
+    }
+ .pill{font-size: 9px;padding: 7px
+    }
+ #headline{top: 14%
+    }
+ #letters{top: 23%
+    }
+ #birthday{bottom: 23%
+    }
+ #controls{bottom: 8px;gap: 5px
+    }
+ button{padding: 8px 10px;font-size: 9px
+    }
+ #hint{bottom: 110px
+    }
+}
+</style>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js"
+    }
+}
+</script>
+</head>
+
+<body>
+<div id="scene"></div>
+<div id="loading">Preparing Dunaa's birthday scene...</div>
+
+<div id="ui">
+  <div class="top">
+    <div>
+      <div class="logo">♛ DUNAA</div>
+      <div class="sub">THE LEGENDARY STAMPEDE</div>
+    </div>
+    <div class="pill">HERD: 100 &nbsp;|&nbsp; TARGETS: 9</div>
+  </div>
+
+  <div id="headline">100 BUFFALOES &nbsp; ◆ &nbsp; 9 MOUNTAINS &nbsp; ◆ &nbsp; ONE LEGEND</div>
+  <div id="letters"></div>
+
+  <div id="message"></div>
+
+  <div id="birthday">
+    <p>✦ HAPPY BIRTHDAY ✦</p>
+    <h1>MOKSHAGNA</h1>
+    <p>AKA DUNAA</p>
+    <p style="margin-top:15px">HAPPY NEW YEAR! ✨</p>
+  </div>
+
+  <div id="hint">CLICK START TO HEAR THE CINEMATIC SCORE AND AMBAA CHANT</div>
+
+  <div id="controls">
+    <button data-camera="360">⟳ 360°</button>
+    <button data-camera="front">FRONT</button>
+    <button data-camera="back">BACK VIEW</button>
+    <button data-camera="leftfront">LEFT FRONT</button>
+    <button data-camera="rightfront">RIGHT FRONT</button>
+    <button data-camera="left">LEFT SIDE</button>
+    <button data-camera="right">RIGHT SIDE</button>
+    <button id="sound">🔊 SOUND ON</button>
+    <button id="replay">↻ REPLAY</button>
+  </div>
+
+  <button id="start">▶ START THE STAMPEDE</button>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+
+const $ = id => document.getElementById(id);
+const letters = [..."MOKSHAGNA"
+];
+const N = 100;
+const leaders = [];
+const herd = [];
+const stones = [];
+const debris = [];
+const dust = [];
+const clock = new THREE.Clock();
+
+let scene, camera, renderer;
+let started = false;
+let elapsed = 0;
+let hitCount = 0;
+let soundEnabled = true;
+let audioCtx = null;
+let master = null;
+let musicTimer = null;
+let hoofTimer = null;
+let chantTimer = null;
+let cameraMode = "front";
+let cameraAngle = 0;
+let cameraTarget = new THREE.Vector3(0,
+2,
+-4);
+let audioStarted = false;
+let speechVoice = null;
+
+const laneX = Array.from({length: 9
+},(_,i)=>(i-4)*4.2);
+const hitTimes = laneX.map((_,i)=>7.0+i*0.72);
+
+function material(color,roughness=0.85,metalness=0){
+  return new THREE.MeshStandardMaterial({color,roughness,metalness
+    });
+}
+
+const hideLetters = () => {
+  $("letters").innerHTML = "";
+  letters.forEach((letter,i)=>{
+    const el=document.createElement("span");
+    el.className="letter";
+    el.textContent=letter;
+    el.id="letter"+i;
+    $("letters").appendChild(el);
+    });
+};
+
+function init(){
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x574039);
+  scene.fog = new THREE.FogExp2(0x705044,
+    0.012);
+
+  camera = new THREE.PerspectiveCamera(55,innerWidth/innerHeight,
+    0.1,
+    500);
+  camera.position.set(0,
+    7,
+    35);
+  camera.lookAt(0,
+    2,
+    -5);
+
+  renderer = new THREE.WebGLRenderer({antialias: true,alpha: false
+    });
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,
+    1.8));
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.2;
+  $("scene").appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xffd7a0,
+    0x21150f,
+    2.0));
+
+  const sun=new THREE.DirectionalLight(0xffc17b,
+    3.5);
+  sun.position.set(-12,
+    25,
+    15);
+  sun.castShadow=true;
+  sun.shadow.mapSize.set(2048,
+    2048);
+  scene.add(sun);
+
+  const rim=new THREE.DirectionalLight(0xff6d23,
+    2.5);
+  rim.position.set(5,
+    8,
+    -20);
+  scene.add(rim);
+
+  buildGround();
+  buildMountains();
+  buildLeaders();
+  buildFollowers();
+  buildDust();
+  hideLetters();
+  bindControls();
+  $("loading").style.display="none";
+  animate();
+}
+
+function buildGround(){
+  const ground=new THREE.Mesh(
+    new THREE.PlaneGeometry(180,
+    180,
+    1,
+    1),
+    material(0x483024)
+  );
+  ground.rotation.x=-Math.PI/2;
+  ground.position.set(0,
+    -0.1,
+    -25);
+  ground.receiveShadow=true;
+  scene.add(ground);
+
+  // Rough earth and scattered rocks
+  for(let i=0;i<230;i++){
+    const s=0.12+Math.random()*0.55;
+    const rock=new THREE.Mesh(
+      new THREE.DodecahedronGeometry(s,
+        0),
+      material([
+            0x493126,
+            0x66503c,
+            0x30251e
+        ][i%3
+        ])
+    );
+    rock.position.set(
+      (Math.random()-.5)*100,
+      s*.28,
+        -55+Math.random()*80
+    );
+    rock.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+    scene.add(rock);
+    }
+    // Distant dark ridge
+  for(let i=0;i<25;i++){
+    const h=6+Math.random()*13;
+    const m=new THREE.Mesh(
+      new THREE.ConeGeometry(4+Math.random()*4,h,
+        5),
+      material(0x292522)
+    );
+    m.position.set(-55+i*4.6,h/2-1,
+        -46-Math.random()*3);
+    m.rotation.y=Math.random();
+    scene.add(m);
+    }
+    // Sunset disc
+  const sunDisc=new THREE.Mesh(
+    new THREE.SphereGeometry(5,
+    24,
+    24),
+    new THREE.MeshBasicMaterial({color: 0xffa54a
+    })
+  );
+  sunDisc.position.set(-13,
+    15,
+    -60);
+  scene.add(sunDisc);
+}
+
+function createStone(i){
+  const group=new THREE.Group();
+  const x=laneX[i
+    ];
+  group.position.set(x,
+    0,
+    -18);
+  group.userData.hit=false;
+  group.userData.letter=letters[i
+    ];
+
+  const rockMat=material(0x40342e);
+  const rockLight=material(0x6b4b38);
+
+  const base=new THREE.Mesh(
+    new THREE.DodecahedronGeometry(1.6,
+    1),
+    rockMat
+  );
+  base.scale.set(1.1,
+    1.5,.9);
+  base.position.y=1.4;
+  base.castShadow=true;
+  base.receiveShadow=true;
+  group.add(base);
+
+  for(let j=0;j<5;j++){
+    const shard=new THREE.Mesh(
+      new THREE.ConeGeometry(.55+Math.random()*.45,
+        1.3+Math.random()*1.8,
+        5),
+      j%2?rockMat:rockLight
+    );
+    shard.position.set((Math.random()-.5)*2.1,
+        2.1+Math.random()*1.5,(Math.random()-.5)*1.2);
+    shard.rotation.z=(Math.random()-.5)*.45;
+    shard.castShadow=true;
+    group.add(shard);
+    }
+
+  const glow=new THREE.PointLight(0xff6a12,
+    0,
+    12);
+  glow.position.y=2.2;
+  group.add(glow);
+  group.userData.glow=glow;
+
+  const rune=document.createElement("canvas");
+  rune.width=256;rune.height=256;
+  const ctx=rune.getContext("2d");
+  ctx.clearRect(0,
+    0,
+    256,
+    256);
+  ctx.font="bold 190px Georgia";
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.shadowColor="#ff8800";ctx.shadowBlur=30;
+  ctx.fillStyle="#ffe18a";
+  ctx.fillText(letters[i
+    ],
+    128,
+    135);
+  const tex=new THREE.CanvasTexture(rune);
+  const sign=new THREE.Mesh(
+    new THREE.PlaneGeometry(2.4,
+    2.4),
+    new THREE.MeshBasicMaterial({map:tex,transparent: true,opacity: 0,side:THREE.DoubleSide
+    })
+  );
+  sign.position.set(0,
+    3.4,.05);
+  group.add(sign);
+  group.userData.sign=sign;
+
+  scene.add(group);
+  stones.push(group);
+}
+
+function buildMountains(){
+  for(let i=0;i<9;i++) createStone(i);
+}
+
+function makeBuffalo(isLeader,index){
+  const b=new THREE.Group();
+  const coat=material(
+    [
+        0x211a17,
+        0x302521,
+        0x241e1b,
+        0x3b2b23
+    ][Math.floor(Math.random()*4)
+    ],
+    .93
+  );
+  const dark=material(0x171311,.8);
+  const hornMat=material(0x9b8b72,.55);
+  const hoofMat=material(0x110e0d,.9);
+  const eyeMat=new THREE.MeshStandardMaterial({
+    color: 0xffa12c,emissive: 0x6b2000,emissiveIntensity: 0.7
+    });
+
+  function ell(parent,mat,x,y,z,sx,sy,sz){
+    const m=new THREE.Mesh(new THREE.SphereGeometry(1,
+        12,
+        10),mat);
+    m.position.set(x,y,z);
+    m.scale.set(sx,sy,sz);
+    m.castShadow=true;
+    m.receiveShadow=true;
+    parent.add(m);
+    return m;
+    }
+    // Buffalo faces negative Z: head and horns point toward the stones.
+  ell(b,coat,
+    0,
+    1.65,
+    0,.83,.9,
+    1.25);
+  ell(b,coat,
+    0,
+    1.85,-.95,.63,.68,.62);
+  ell(b,dark,
+    0,
+    1.6,
+    -1.38,.49,.38,.37);
+  ell(b,dark,
+    0,
+    1.38,
+    -1.56,.28,.18,.2);
+
+  // Forehead and ears
+  ell(b,coat,
+    0,
+    2.25,
+    -1.22,.48,.48,.38);
+  ell(b,coat,-.66,
+    1.95,-.88,.28,.13,.16);
+  ell(b,coat,.66,
+    1.95,-.88,.28,.13,.16);
+
+  // Eyes
+  ell(b,eyeMat,-.43,
+    2.03,
+    -1.28,.065,.07,.055);
+  ell(b,eyeMat,.43,
+    2.03,
+    -1.28,.065,.07,.055);
+
+  // Curved horns, visible from the back/side angles
+  for(const side of [
+        -1,
+        1
+    ]){
+    const pts=[
+      new THREE.Vector3(side*.38,
+            2.38,
+            -1.05),
+      new THREE.Vector3(side*.75,
+            2.75,
+            -1.00),
+      new THREE.Vector3(side*1.02,
+            2.87,-.82),
+      new THREE.Vector3(side*1.08,
+            2.64,-.63),
+      new THREE.Vector3(side*.92,
+            2.42,-.55)
+        ];
+    const curve=new THREE.CatmullRomCurve3(pts);
+    const horn=new THREE.Mesh(
+      new THREE.TubeGeometry(curve,
+        14,.105,
+        7,false),
+      hornMat
+    );
+    horn.castShadow=true;
+    b.add(horn);
+    }
+    // Four legs with animated upper and lower parts
+  const legs=[];
+  for(const x of [-.48,.48
+    ]){
+    for(const z of [-.75,.72
+        ]){
+      const pivot=new THREE.Group();
+      pivot.position.set(x,
+            1.1,z);
+      b.add(pivot);
+
+      ell(pivot,coat,
+            0,-.35,
+            0,.19,.55,.22);
+      ell(pivot,hoofMat,
+            0,-.78,-.02,.2,.13,.22);
+      legs.push(pivot);
+        }
+    }
+    // Tail
+  const tailCurve=new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0,
+        1.9,
+        1.05),
+    new THREE.Vector3(.05,
+        1.55,
+        1.4),
+    new THREE.Vector3(.12,
+        1.2,
+        1.7),
+    new THREE.Vector3(.16,
+        1.3,
+        1.9)
+    ]);
+  const tail=new THREE.Mesh(new THREE.TubeGeometry(tailCurve,
+    8,.045,
+    5,false),dark);
+  b.add(tail);
+  const tuft=ell(b,dark,.16,
+    1.25,
+    1.92,.09,.16,.1);
+
+  const scale=isLeader?1.2:.65+Math.random()*.23;
+  b.scale.setScalar(scale);
+
+  b.userData={
+    isLeader,index,legs,tail,tuft,
+    phase:Math.random()*Math.PI*2,
+    speed:isLeader?1.65: 1.1+Math.random()*.7,
+    startX: 0,startZ: 0,
+    hit: false
+    };
+
+  return b;
+}
+
+function buildLeaders(){
+  for(let i=0;i<9;i++){
+    const b=makeBuffalo(true,i);
+    b.position.set(laneX[i
+        ],
+        0,
+        12+Math.random()*1.2);
+    b.userData.startX=b.position.x;
+    b.userData.startZ=b.position.z;
+    scene.add(b);
+    leaders.push(b);
+    }
+}
+
+function buildFollowers(){
+    // 91 followers + 9 leaders = 100 buffaloes
+  for(let i=0;i<91;i++){
+    const b=makeBuffalo(false,i);
+    const row=Math.floor(i/13);
+    const col=i%13;
+    b.position.set(
+      (col-6)*3.0+(Math.random()-.5)*1.3,
+        0,
+        7+row*3.6+Math.random()*2
+    );
+    b.userData.startX=b.position.x;
+    b.userData.startZ=b.position.z;
+    scene.add(b);
+    herd.push(b);
+    }
+}
+
+function buildDust(){
+  const geo=new THREE.BufferGeometry();
+  const positions=[];
+  for(let i=0;i<700;i++){
+    positions.push(
+      (Math.random()-.5)*65,
+      Math.random()*5,
+        -25+Math.random()*42
+    );
+    }
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,
+    3));
+  const pts=new THREE.Points(
+    geo,
+    new THREE.PointsMaterial({
+      color: 0xb68a5c,size:.11,transparent: true,opacity:.38
+    })
+  );
+  scene.add(pts);
+  dust.push(pts);
+}
+
+function updateBuffalo(b,t,dt){
+  const d=b.userData;
+  d.phase+=dt*9*d.speed;
+
+  d.legs.forEach((leg,i)=>{
+    leg.rotation.x=Math.sin(d.phase+(i%2)*Math.PI)*.55;
+    });
+
+  if(d.tail){
+    d.tail.rotation.x=Math.sin(t*4+d.phase)*.18;
+    d.tail.rotation.y=Math.sin(t*3+d.phase)*.25;
+    }
+}
+
+function startShow(){
+  if(started)return;
+  started=true;
+  $("start").style.display="none";
+  $("message").textContent="THE EARTH IS TREMBLING...";
+  startAudio();
+}
+
+function impact(i){
+  const rock=stones[i
+    ];
+  if(!rock || rock.userData.hit)return;
+
+  rock.userData.hit=true;
+  hitCount++;
+
+  // Stone bursts apart
+  rock.userData.glow.intensity=9;
+  rock.userData.sign.material.opacity=1;
+  rock.userData.sign.scale.setScalar(.1);
+  rock.userData.sign.userData.revealedAt=elapsed;
+
+  // Shatter pieces with physically animated fragments
+  for(let j=0;j<16;j++){
+    const piece=new THREE.Mesh(
+      new THREE.DodecahedronGeometry(.2+Math.random()*.48,
+        0),
+      material(j%2?0x625044: 0x3b2b22)
+    );
+    piece.position.copy(rock.position);
+    piece.position.x+=(Math.random()-.5)*2.6;
+    piece.position.y=1.4+Math.random()*2;
+    piece.position.z=-18+(Math.random()-.5)*1.8;
+    piece.castShadow=true;
+    piece.userData.velocity=new THREE.Vector3(
+      (Math.random()-.5)*6,
+        2+Math.random()*6,
+      (Math.random()-.5)*4
+    );
+    piece.userData.life=2.7;
+    scene.add(piece);
+    debris.push(piece);
+    }
+    // The stone breaks and the letter becomes visible
+  rock.children.forEach((child,j)=>{
+    if(child.isMesh && child!==rock.userData.sign){
+      child.visible=false;
+        }
+    });
+
+  const el=$("letter"+i);
+  if(el)el.classList.add("show");
+
+  $("message").textContent=letters.slice(0,i+1).join(" ");
+  playImpactSound();
+  playRevealSound();
+
+  if(hitCount===9){
+    $("message").textContent="MOKSHAGNA — THE LEGEND!";
+    setTimeout(()=>{
+      $("birthday").classList.add("show");
+      $("message").textContent="";
+        },
+        1800);
+    }
+}
+
+function resetShow(){
+  started=false;
+  elapsed=0;
+  hitCount=0;
+
+  $("start").style.display="block";
+  $("birthday").classList.remove("show");
+  $("message").textContent="";
+  hideLetters();
+
+  leaders.forEach((b,i)=>{
+    b.position.set(laneX[i
+        ],
+        0,
+        12+Math.random()*1.2);
+    b.userData.hit=false;
+    b.visible=true;
+    });
+
+  herd.forEach(b=>{
+    b.position.set(
+      b.userData.startX,
+        0,
+      b.userData.startZ
+    );
+    b.visible=true;
+    });
+
+  stones.forEach(s=>{
+    s.userData.hit=false;
+    s.userData.glow.intensity=0;
+    s.userData.sign.material.opacity=0;
+    s.userData.sign.scale.setScalar(1);
+    s.children.forEach(c=>{
+      if(c.isMesh)c.visible=true;
+        });
+    });
+
+  debris.forEach(d=>scene.remove(d));
+  debris.length=0;
+
+  if(soundEnabled)startAudio();
+}
+
+function update(dt){
+  const t=clock.elapsedTime;
+  if(started){
+    elapsed+=dt;
+
+    leaders.forEach((b,i)=>{
+      const d=b.userData;
+      if(!d.hit){
+        b.position.z-=dt*2.0;
+        if(elapsed>=hitTimes[i
+                ]){
+          d.hit=true;
+          impact(i);
+          // Keep the leader near the broken stone
+          b.position.z=-15.5;
+                }
+            }
+      updateBuffalo(b,t,dt);
+        });
+
+    herd.forEach((b,i)=>{
+      b.position.z-=dt*(1.4+(i%5)*.12);
+      if(b.position.z < -20){
+        b.position.z=14+Math.random()*10;
+            }
+      updateBuffalo(b,t,dt);
+        });
+    }else{
+    leaders.forEach(b=>updateBuffalo(b,t,dt));
+    herd.forEach(b=>updateBuffalo(b,t,dt));
+    }
+    // Animate debris falling and scattering
+  for(let i=debris.length-1;i>=0;i--){
+    const d=debris[i
+        ];
+    d.userData.life-=dt;
+    d.position.addScaledVector(d.userData.velocity,dt);
+    d.userData.velocity.y-=9.8*dt;
+    d.rotation.x+=dt*3;
+    d.rotation.z+=dt*2;
+
+    if(d.position.y<0.1){
+      d.position.y=.1;
+      d.userData.velocity.y*=-.22;
+      d.userData.velocity.x*=.7;
+      d.userData.velocity.z*=.7;
+        }
+
+    if(d.userData.life<=0){
+      scene.remove(d);
+      debris.splice(i,
+            1);
+        }
+    }
+
+  stones.forEach(s=>{
+    if(s.userData.hit){
+      s.userData.glow.intensity=Math.max(1,s.userData.glow.intensity-dt*1.5);
+      const sign=s.userData.sign;
+      if(sign.material.opacity>0){
+        sign.scale.setScalar(1+Math.sin(t*3)*.035);
+            }
+        }
+    });
+
+  dust.forEach(p=>{p.rotation.y=Math.sin(t*.08)*.02;
+    });
+  updateCamera(dt);
+}
+
+function updateCamera(dt){
+  let targetPos=new THREE.Vector3(0,
+    7,
+    35);
+  let target=new THREE.Vector3(0,
+    2,
+    -5);
+
+  if(cameraMode==="back"){
+        // Behind the herd, looking toward the stones
+    targetPos.set(0,
+        5,
+        32);
+    target.set(0,
+        2,
+        -16);
+    }else if(cameraMode==="leftfront"){
+    targetPos.set(-20,
+        7,
+        22);
+    target.set(0,
+        2,
+        -8);
+    }else if(cameraMode==="rightfront"){
+    targetPos.set(20,
+        7,
+        22);
+    target.set(0,
+        2,
+        -8);
+    }else if(cameraMode==="left"){
+    targetPos.set(-29,
+        7,
+        0);
+    target.set(0,
+        2,
+        -8);
+    }else if(cameraMode==="right"){
+    targetPos.set(29,
+        7,
+        0);
+    target.set(0,
+        2,
+        -8);
+    }else if(cameraMode==="360"){
+    cameraAngle+=dt*.23;
+    targetPos.set(Math.sin(cameraAngle)*31,
+        7,Math.cos(cameraAngle)*31);
+    target.set(0,
+        2,
+        -7);
+    }else if(cameraMode==="front"){
+    targetPos.set(0,
+        6,
+        35);
+    target.set(0,
+        2,
+        -7);
+    }
+
+  camera.position.lerp(targetPos,
+    1-Math.exp(-dt*2));
+  cameraTarget.lerp(target,
+    1-Math.exp(-dt*2));
+  camera.lookAt(cameraTarget);
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=Math.min(clock.getDelta(),.04);
+  update(dt);
+  renderer.render(scene,camera);
+}
+
+function bindControls(){
+  $("start").addEventListener("click",startShow);
+  $("replay").addEventListener("click",resetShow);
+
+  document.querySelectorAll("[data-camera]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      cameraMode=btn.dataset.camera;
+      document.querySelectorAll("[data-camera]").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+        });
+    });
+
+  $("sound").addEventListener("click",()=>{
+    soundEnabled=!soundEnabled;
+    $("sound").textContent=soundEnabled?"🔊 SOUND ON": "🔇 SOUND OFF";
+    if(soundEnabled){
+      startAudio();
+        }else{
+      stopAudio();
+        }
+    });
+
+  window.addEventListener("resize",()=>{
+    camera.aspect=innerWidth/innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight);
+    });
+}
+/* =====================================================
+   CINEMATIC AUDIO ENGINE
+   Synthesized music, hoofbeats, buffalo-like calls,
+   rock impacts, and browser-generated "Ambaa" chanting.
+   ===================================================== */
+
+function startAudio(){
+  if(!soundEnabled)return;
+
+  if(!audioCtx){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return;
+    audioCtx=new AC();
+    master=audioCtx.createGain();
+    master.gain.value=.65;
+    master.connect(audioCtx.destination);
+    }
+
+  audioCtx.resume();
+  if(audioStarted)return;
+  audioStarted=true;
+
+  // Dark cinematic drone
+  const drone=audioCtx.createOscillator();
+  const drone2=audioCtx.createOscillator();
+  const droneGain=audioCtx.createGain();
+  const lowpass=audioCtx.createBiquadFilter();
+
+  drone.type="sawtooth";
+  drone.frequency.value=55;
+  drone2.type="sine";
+  drone2.frequency.value=82.4;
+  lowpass.type="lowpass";
+  lowpass.frequency.value=180;
+  droneGain.gain.value=.075;
+
+  drone.connect(lowpass);
+  drone2.connect(lowpass);
+  lowpass.connect(droneGain);
+  droneGain.connect(master);
+  drone.start();
+  drone2.start();
+
+  let beat=0;
+  musicTimer=setInterval(()=>{
+    if(!audioCtx||audioCtx.state!=="running"||!soundEnabled)return;
+    beat++;
+    if(beat%4===0)drum(48,.45);
+    else if(beat%2===0)drum(65,.2);
+
+    const notes=[
+            110,
+            130.81,
+            146.83,
+            164.81
+        ];
+    tone(notes[Math.floor(beat/2)%notes.length
+        ],.5,.055);
+
+    if(beat%8===3)buffaloCall();
+    },
+    620);
+
+  hoofTimer=setInterval(()=>{
+    if(!audioCtx||audioCtx.state!=="running"||!soundEnabled)return;
+    tone(80,.12,.10);
+    setTimeout(()=>tone(63,.13,.09),
+        80);
+    noise(.12,
+        250,.11);
+    },
+    300);
+
+  startChant();
+}
+
+function tone(freq,duration=.4,volume=.15){
+  if(!audioCtx||!master||!soundEnabled)return;
+  const now=audioCtx.currentTime;
+  const osc=audioCtx.createOscillator();
+  const gain=audioCtx.createGain();
+  osc.type="sine";
+  osc.frequency.setValueAtTime(freq,now);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(25,freq*.55),now+duration);
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.exponentialRampToValueAtTime(volume,now+.025);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  osc.connect(gain);
+  gain.connect(master);
+  osc.start(now);
+  osc.stop(now+duration+.02);
+}
+
+function noise(duration=.3,cutoff=500,volume=.2){
+  if(!audioCtx||!master||!soundEnabled)return;
+  const length=Math.floor(audioCtx.sampleRate*duration);
+  const buffer=audioCtx.createBuffer(1,length,audioCtx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<length;i++)data[i
+    ]=Math.random()*2-1;
+
+  const source=audioCtx.createBufferSource();
+  const filter=audioCtx.createBiquadFilter();
+  const gain=audioCtx.createGain();
+  source.buffer=buffer;
+  filter.type="lowpass";
+  filter.frequency.value=cutoff;
+  gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
+  gain.gain.linearRampToValueAtTime(volume,audioCtx.currentTime+.03);
+  gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+duration);
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(master);
+  source.start();
+  source.stop(audioCtx.currentTime+duration+.02);
+}
+
+function drum(freq=55,volume=.35){
+  tone(freq,.7,volume);
+  noise(.18,
+    180,volume*.7);
+}
+
+function buffaloCall(){
+  if(!audioCtx||!soundEnabled)return;
+  const now=audioCtx.currentTime;
+  const osc=audioCtx.createOscillator();
+  const filter=audioCtx.createBiquadFilter();
+  const gain=audioCtx.createGain();
+  osc.type="sawtooth";
+  osc.frequency.setValueAtTime(90,now);
+  osc.frequency.linearRampToValueAtTime(53,now+.8);
+  filter.type="lowpass";
+  filter.frequency.value=320;
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.linearRampToValueAtTime(.13,now+.12);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+1.1);
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(master);
+  osc.start();
+  osc.stop(now+1.2);
+  noise(.55,
+    380,.12);
+}
+
+function playImpactSound(){
+  if(!soundEnabled||!audioCtx)return;
+  tone(38,
+    1.7,.8);
+  tone(65,.9,.45);
+  noise(1.0,
+    750,.48);
+  setTimeout(()=>noise(.75,
+    280,.38),
+    100);
+  setTimeout(()=>drum(42,.55),
+    180);
+  buffaloCall();
+}
+
+function playRevealSound(){
+  if(!soundEnabled||!audioCtx)return;
+  tone(220,.45,.16);
+  setTimeout(()=>tone(330,.55,.18),
+    130);
+  setTimeout(()=>tone(440,.8,.22),
+    260);
+}
+
+function startChant(){
+  if(!soundEnabled)return;
+
+  if(!("speechSynthesis" in window)){
+        // No speech engine available: use a low, rhythmic synthetic chant pulse.
+    chantTimer=setInterval(()=>{
+      if(soundEnabled){
+        tone(110,.5,.20);
+        setTimeout(()=>tone(82,.6,.18),
+                280);
+            }
+        },
+        2500);
+    return;
+    }
+
+  function chant(){
+    if(!soundEnabled)return;
+    speechSynthesis.cancel();
+
+    const u=new SpeechSynthesisUtterance("Ambaa! Ambaa! Ambaa!");
+    u.lang="en-IN";
+    u.rate=.72;
+    u.pitch=.55;
+    u.volume=1;
+
+    // Select an installed voice when one is available.
+    const voices=speechSynthesis.getVoices();
+    const preferred=voices.find(v=>/en-IN|te-IN|hi-IN/i.test(v.lang));
+    if(preferred)u.voice=preferred;
+
+    speechSynthesis.speak(u);
+    }
+
+  chant();
+  chantTimer=setInterval(chant,
+    6500);
+}
+
+function stopAudio(){
+  clearInterval(musicTimer);
+  clearInterval(hoofTimer);
+  clearInterval(chantTimer);
+  musicTimer=hoofTimer=chantTimer=null;
+  audioStarted=false;
+
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+
+  if(audioCtx){
+    audioCtx.close();
+    audioCtx=null;
+    master=null;
+    }
+}
+
+try{
+  init();
+}catch(error){
+  console.error(error);
+  $("loading").style.display="grid";
+  $("loading").textContent="Scene error. Open browser DevTools Console to see the error.";
+}
+</script>
+</body>
+</html>
